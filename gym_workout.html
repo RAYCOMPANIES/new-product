@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Beginner Workout</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #666;
+    --danger: #ff4444;
+    --green: #44ff88;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-end; justify-content: space-between;
+    position: sticky; top: 0; background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px); z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(232,255,71,0.3);
+  }
+
+  .logo span { color: var(--text); }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .week-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  .progress-bar-wrap {
+    width: 180px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 6rem;
+  }
+
+  /* DAY SELECTOR */
+  .day-selector {
+    display: flex; gap: 0.5rem;
+    margin-bottom: 2.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .day-btn {
+    flex-shrink: 0;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .day-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .day-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 500;
+  }
+
+  .day-btn.rest-day { border-style: dashed; }
+
+  /* WORKOUT HEADER */
+  .workout-header {
+    margin-bottom: 2rem;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .workout-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 0.4rem;
+  }
+
+  .workout-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 0.6rem;
+  }
+
+  .workout-meta {
+    display: flex; gap: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .workout-meta span { display: flex; align-items: center; gap: 0.35rem; }
+
+  /* EXERCISE CARDS */
+  .exercises-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .exercise-card:hover { border-color: #3a3a3a; transform: translateX(2px); }
+
+  .exercise-card.completed {
+    border-color: var(--green);
+    background: rgba(68,255,136,0.04);
+  }
+
+  .exercise-card.active-exercise {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.04);
+  }
+
+  .card-header {
+    display: flex; align-items: center;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    gap: 1rem;
+  }
+
+  .ex-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--border);
+    min-width: 2.2rem;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .exercise-card.completed .ex-number { color: var(--green); }
+  .exercise-card.active-exercise .ex-number { color: var(--accent); }
+
+  .ex-info { flex: 1; }
+
+  .ex-name {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+    letter-spacing: 0.01em;
+  }
+
+  .ex-specs {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .ex-muscle {
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .expand-icon {
+    color: var(--muted);
+    transition: transform 0.3s;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .exercise-card.open .expand-icon { transform: rotate(180deg); }
+
+  /* CARD BODY */
+  .card-body {
+    display: none;
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .exercise-card.open .card-body { display: block; }
+
+  .card-body-inner {
+    padding-top: 1rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .card-body-inner { grid-template-columns: 1fr; }
+  }
+
+  .how-to h4, .set-tracker h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .how-to ol {
+    padding-left: 1.1rem;
+    font-size: 0.82rem;
+    color: #aaa;
+    line-height: 1.7;
+  }
+
+  .how-to ol li { margin-bottom: 0.2rem; }
+
+  /* SET TRACKER */
+  .sets-grid { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .set-row {
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .set-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    min-width: 3rem;
+  }
+
+  .set-inputs { display: flex; gap: 0.4rem; flex: 1; }
+
+  .set-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 2px;
+    width: 60px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .set-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .set-input::placeholder { color: var(--muted); font-size: 0.65rem; }
+
+  .set-done-btn {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .set-done-btn:hover { border-color: var(--green); color: var(--green); }
+  .set-done-btn.done { background: var(--green); border-color: var(--green); color: #000; }
+
+  /* TIMER */
+  .rest-timer-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .rest-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .timer-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    min-width: 4rem;
+    text-align: center;
+  }
+
+  .timer-btn {
+    padding: 0.4rem 1rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .timer-btn:hover { background: var(--accent); color: #000; }
+  .timer-btn.running { border-color: var(--danger); color: var(--danger); }
+  .timer-btn.running:hover { background: var(--danger); color: #fff; }
+
+  /* REST DAY VIEW */
+  .rest-day-view {
+    text-align: center;
+    padding: 5rem 2rem;
+    display: none;
+  }
+
+  .rest-day-view.visible { display: block; }
+
+  .rest-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    filter: grayscale(0.3);
+  }
+
+  .rest-day-view h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+    color: var(--muted);
+  }
+
+  .rest-day-view p {
+    max-width: 380px;
+    margin: 0 auto;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* COMPLETE BTN */
+  .workout-footer {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .complete-btn {
+    padding: 0.85rem 2.5rem;
+    background: var(--accent);
+    border: none;
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.12em;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(232,255,71,0.2);
+  }
+
+  .complete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(232,255,71,0.4);
+  }
+
+  /* COMPLETION OVERLAY */
+  .completion-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+
+  .completion-overlay.visible { display: flex; }
+
+  .completion-card {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    padding: 3rem;
+    max-width: 400px;
+    width: 90%;
+    border-radius: 4px;
+    text-align: center;
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    box-shadow: 0 0 80px rgba(232,255,71,0.15);
+  }
+
+  .completion-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .completion-card p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  .close-overlay {
+    padding: 0.75rem 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .close-overlay:hover { border-color: var(--text); }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .workout-view { animation: fadeUp 0.35s ease both; }
+
+  /* Tips strip */
+  .tip-strip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+    color: #aaa;
+    border-radius: 0 2px 2px 0;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .tip-strip strong { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">FOR<span>GE</span></div>
+  <div class="header-right">
+    <div class="week-badge">Week 1 Progress</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="globalProgress" style="width:0%"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="day-selector">
+    <button class="day-btn active" onclick="loadDay(0)">Mon · Push</button>
+    <button class="day-btn" onclick="loadDay(1)">Tue · Pull</button>
+    <button class="day-btn" onclick="loadDay(2)">Wed · Legs</button>
+    <button class="day-btn rest-day" onclick="loadDay(3)">Thu · Rest</button>
+    <button class="day-btn" onclick="loadDay(4)">Fri · Upper</button>
+    <button class="day-btn" onclick="loadDay(5)">Sat · Core</button>
+    <button class="day-btn rest-day" onclick="loadDay(6)">Sun · Rest</button>
+  </div>
+
+  <div id="workoutView" class="workout-view"></div>
+  <div id="restDayView" class="rest-day-view">
+    <div class="rest-icon">🌙</div>
+    <h2>Rest & Recover</h2>
+    <p>Recovery is where gains are made. Muscle protein synthesis peaks 24–48 hrs post-training. Sleep 7–9 hours, hydrate, and eat sufficient protein (1.6–2.2g/kg body weight).</p>
+  </div>
+</main>
+
+<div class="completion-overlay" id="completionOverlay">
+  <div class="completion-card">
+    <div style="font-size:3rem;margin-bottom:1rem;">⚡</div>
+    <h2>WORKOUT<br>DONE</h2>
+    <p id="completionMsg">Consistency compounds. Every session moves the needle. See you tomorrow.</p>
+    <button class="close-overlay" onclick="closeCompletion()">Back to program</button>
+  </div>
+</div>
+
+<script>
+const workouts = [
+  {
+    tag: "Day 1 · Push",
+    title: "CHEST & SHOULDERS",
+    duration: "45 min", sets: "3–4 sets", focus: "Pushing muscles",
+    tip: "<strong>Beginner tip:</strong> Use lighter weight to master form before adding load. Ego-lifting is the #1 cause of beginner injury.",
+    exercises: [
+      {
+        name: "Push-Up",
+        specs: "3 × 10–15 reps · 90s rest",
+        muscle: "Chest",
+        steps: [
+          "Place hands shoulder-width apart, arms straight",
+          "Lower chest to within 2cm of floor under control",
+          "Push explosively back to start",
+          "Keep core braced; body in straight line throughout"
+        ]
+      },
+      {
+        name: "Dumbbell Shoulder Press",
+        specs: "3 × 10 reps · 90s rest",
+        muscle: "Shoulders",
+        steps: [
+          "Sit or stand, dumbbells at ear height, elbows 90°",
+          "Press overhead until arms are nearly fully extended",
+          "Lower with control — 2 seconds down",
+          "Avoid arching your lower back; brace your core"
+        ]
+      },
+      {
+        name: "Incline Dumbbell Press",
+        specs: "3 × 10 reps · 90s rest",
+        muscle: "Upper Chest",
+        steps: [
+          "Set bench at 30–45° angle",
+          "Hold dumbbells at chest level, elbows 45–75° from body",
+          "Press up and slightly inward",
+          "Control the descent — never let gravity do the work"
+        ]
+      },
+      {
+        name: "Lateral Raise",
+        specs: "3 × 12 reps · 60s rest",
+        muscle: "Side Delt",
+        steps: [
+          "Hold light dumbbells at sides, slight elbow bend",
+          "Raise arms to shoulder height — no higher",
+          "Lead with elbows, not wrists",
+          "Lower slowly over 3 seconds"
+        ]
+      },
+      {
+        name: "Tricep Dip (Bench)",
+        specs: "3 × 10 reps · 60s rest",
+        muscle: "Triceps",
+        steps: [
+          "Hands on edge of bench, legs extended or bent",
+          "Lower until elbows reach 90°",
+          "Push back up, locking out at the top",
+          "Keep hips close to the bench"
+        ]
+      }
+    ]
+  },
+  {
+    tag: "Day 2 · Pull",
+    title: "BACK & BICEPS",
+    duration: "45 min", sets: "3–4 sets", focus: "Pulling muscles",
+    tip: "<strong>Beginner tip:</strong> Focus on feeling the muscle contract (mind-muscle connection). For back work, think 'elbows to hips', not 'hands to chest'.",
+    exercises: [
+      {
+        name: "Lat Pulldown",
+        specs: "3 × 10 reps · 90s rest",
+        muscle: "Lats",
+        steps: [
+          "Grip bar slightly wider than shoulder-width",
+          "Lean back 15–20°, depress shoulders before pulling",
+          "Pull bar to upper chest, leading with elbows",
+          "Control the bar back up over 2–3 seconds"
+        ]
+      },
+      {
+        name: "Seated Cable Row",
+        specs: "3 × 10 reps · 90s rest",
+        muscle: "Mid-Back",
+        steps: [
+          "Sit tall, slight bend in knees, neutral spine",
+          "Pull handle to lower ribcage, elbows close to body",
+          "Squeeze shoulder blades at the top",
+          "Return under control — no rounding the back"
+        ]
+      },
+      {
+        name: "Dumbbell Row",
+        specs: "3 × 10 reps/side · 60s rest",
+        muscle: "Lats / Rhomboids",
+        steps: [
+          "Brace one hand/knee on bench, back flat",
+          "Let dumbbell hang, arm fully extended",
+          "Pull to hip — not shoulder",
+          "Hold 1 second at top, lower with control"
+        ]
+      },
+      {
+        name: "Dumbbell Bicep Curl",
+        specs: "3 × 12 reps · 60s rest",
+        muscle: "Biceps",
+        steps: [
+          "Stand upright, dumbbells at sides, palms forward",
+          "Curl up without swinging the torso",
+          "Squeeze at the top — full contraction",
+          "Lower fully — complete range of motion matters"
+        ]
+      },
+      {
+        name: "Face Pull (Cable)",
+        specs: "3 × 15 reps · 60s rest",
+        muscle: "Rear Delt",
+        steps: [
+          "Set cable to face height, use rope attachment",
+          "Pull to forehead, elbows flaring high",
+          "Focus on external rotation at end of movement",
+          "This protects the rotator cuff — don't skip it"
+        ]
+      }
+    ]
+  },
+  {
+    tag: "Day 3 · Legs",
+    title: "LEGS & GLUTES",
+    duration: "50 min", sets: "3–4 sets", focus: "Lower body",
+    tip: "<strong>Beginner tip:</strong> Legs are your biggest muscle group. Don't skip leg day — lower body training boosts anabolic hormones (testosterone, GH) for whole-body growth.",
+    exercises: [
+      {
+        name: "Goblet Squat",
+        specs: "3 × 12 reps · 90s rest",
+        muscle: "Quads / Glutes",
+        steps: [
+          "Hold dumbbell at chest, feet shoulder-width, toes slightly out",
+          "Squat until thighs are parallel — chest stays up",
+          "Drive through heels to stand, squeeze glutes at top",
+          "Easier to learn than barbell squat for beginners"
+        ]
+      },
+      {
+        name: "Romanian Deadlift (RDL)",
+        specs: "3 × 10 reps · 90s rest",
+        muscle: "Hamstrings",
+        steps: [
+          "Hold dumbbells in front of thighs, soft knee bend",
+          "Hinge at the hips — push your butt backwards",
+          "Lower until you feel a deep hamstring stretch",
+          "Drive hips forward to return — squeeze glutes at top"
+        ]
+      },
+      {
+        name: "Reverse Lunge",
+        specs: "3 × 10 reps/leg · 60s rest",
+        muscle: "Quads / Glutes",
+        steps: [
+          "Stand tall, step one foot back",
+          "Lower back knee toward floor without touching",
+          "Front shin stays vertical — knee over ankle",
+          "Push through front heel to return to standing"
+        ]
+      },
+      {
+        name: "Leg Press",
+        specs: "3 × 12 reps · 90s rest",
+        muscle: "Quads",
+        steps: [
+          "Feet shoulder-width, toes slightly flared",
+          "Lower platform until knees reach 90° angle",
+          "Press through whole foot — don't lock out knees fully",
+          "Avoid letting lower back peel off the pad"
+        ]
+      },
+      {
+        name: "Calf Raise",
+        specs: "3 × 15 reps · 60s rest",
+        muscle: "Calves",
+        steps: [
+          "Stand on edge of a step, heels hanging off",
+          "Lower heels below step level (full stretch)",
+          "Rise onto toes as high as possible",
+          "Pause 1 second at top for max contraction"
+        ]
+      }
+    ]
+  },
+  null, // rest day
+  {
+    tag: "Day 5 · Upper",
+    title: "FULL UPPER BODY",
+    duration: "50 min", sets: "3 sets", focus: "Balanced upper body",
+    tip: "<strong>Beginner tip:</strong> Today is a balanced day. Match push:pull volume (e.g., chest pressing = back rowing) to prevent muscle imbalances and shoulder issues.",
+    exercises: [
+      {
+        name: "Barbell / DB Bench Press",
+        specs: "3 × 8 reps · 2 min rest",
+        muscle: "Chest",
+        steps: [
+          "Arch slightly, shoulder blades retracted and depressed",
+          "Lower bar to lower chest — 3 seconds down",
+          "Press explosively, maintaining bar path",
+          "Don't flare elbows to 90° — keep them at 45–75°"
+        ]
+      },
+      {
+        name: "Bent-Over Barbell Row",
+        specs: "3 × 8 reps · 2 min rest",
+        muscle: "Back",
+        steps: [
+          "Hinge 45°, neutral spine — maintain this throughout",
+          "Pull bar to lower ribcage with pronated grip",
+          "Squeeze scapulae at top of movement",
+          "This is a compound cornerstone — prioritize form"
+        ]
+      },
+      {
+        name: "Overhead Press",
+        specs: "3 × 8 reps · 90s rest",
+        muscle: "Shoulders",
+        steps: [
+          "Bar at upper chest, grip just outside shoulders",
+          "Press vertically — slightly behind head is fine",
+          "Lock out at top, shrug traps to complete range",
+          "Brace abs hard to protect lower back"
+        ]
+      },
+      {
+        name: "Hammer Curl",
+        specs: "3 × 12 reps · 60s rest",
+        muscle: "Brachialis",
+        steps: [
+          "Neutral grip — thumbs facing up throughout",
+          "Curl with minimal shoulder movement",
+          "Trains the brachialis for bigger arm width",
+          "Can be done alternating for better focus"
+        ]
+      },
+      {
+        name: "Tricep Pushdown",
+        specs: "3 × 12 reps · 60s rest",
+        muscle: "Triceps",
+        steps: [
+          "Grip rope or bar, elbows locked to sides",
+          "Push down until arms fully extended",
+          "Open wrists outward at the bottom (rope version)",
+          "Let bar rise until forearms are parallel to floor"
+        ]
+      }
+    ]
+  },
+  {
+    tag: "Day 6 · Core",
+    title: "CORE & STABILITY",
+    duration: "30 min", sets: "3 sets", focus: "Core strength",
+    tip: "<strong>Beginner tip:</strong> Core training isn't just aesthetics. A strong core stabilizes the spine under load — it directly improves every other compound lift.",
+    exercises: [
+      {
+        name: "Plank",
+        specs: "3 × 30–60 sec · 60s rest",
+        muscle: "Whole Core",
+        steps: [
+          "Forearms on floor, body in straight line from head to heel",
+          "Brace like you're about to take a punch",
+          "Don't let hips sag or pike — use a mirror if needed",
+          "Breathe steadily — don't hold your breath"
+        ]
+      },
+      {
+        name: "Dead Bug",
+        specs: "3 × 10 reps/side · 60s rest",
+        muscle: "Deep Core",
+        steps: [
+          "Lie on back, arms up, legs at 90°",
+          "Lower opposite arm/leg simultaneously while exhaling",
+          "Hover limbs above floor — lower back stays flat",
+          "This is harder than it looks — don't rush reps"
+        ]
+      },
+      {
+        name: "Cable Pallof Press",
+        specs: "3 × 10 reps/side · 60s rest",
+        muscle: "Anti-Rotation",
+        steps: [
+          "Stand perpendicular to cable, hold at chest",
+          "Press straight out — resist rotation",
+          "Hold 2 seconds, return to chest",
+          "Trains anti-rotation — crucial for injury prevention"
+        ]
+      },
+      {
+        name: "Ab Wheel Rollout",
+        specs: "3 × 8 reps · 90s rest",
+        muscle: "Rectus Abdominis",
+        steps: [
+          "Start on knees, wheel at shoulder width under you",
+          "Roll forward slowly, keeping back flat",
+          "Go only as far as you can control",
+          "Pull back using abs — not momentum"
+        ]
+      },
+      {
+        name: "Hanging Knee Raise",
+        specs: "3 × 12 reps · 60s rest",
+        muscle: "Lower Abs / Hip Flexors",
+        steps: [
+          "Hang from bar, arms fully extended",
+          "Bring knees to chest using abs — not swing",
+          "Lower under control — 3 seconds down",
+          "Progress to straight-leg raises when ready"
+        ]
+      }
+    ]
+  },
+  null // rest day
+];
+
+let currentDay = 0;
+let timers = {};
+let timerIntervals = {};
+let completedDays = new Set();
+
+function loadDay(dayIndex) {
+  currentDay = dayIndex;
+
+  document.querySelectorAll('.day-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === dayIndex);
+  });
+
+  const workout = workouts[dayIndex];
+  const workoutView = document.getElementById('workoutView');
+  const restView = document.getElementById('restDayView');
+
+  // Clear existing timers
+  Object.values(timerIntervals).forEach(clearInterval);
+  timerIntervals = {};
+  timers = {};
+
+  if (!workout) {
+    workoutView.innerHTML = '';
+    workoutView.style.display = 'none';
+    restView.classList.add('visible');
+    return;
+  }
+
+  restView.classList.remove('visible');
+  workoutView.style.display = 'block';
+
+  workoutView.innerHTML = `
+    <div class="workout-header">
+      <div class="workout-tag">${workout.tag}</div>
+      <div class="workout-title">${workout.title}</div>
+      <div class="workout-meta">
+        <span>⏱ ${workout.duration}</span>
+        <span>📋 ${workout.sets}</span>
+        <span>🎯 ${workout.focus}</span>
+      </div>
+    </div>
+    <div class="tip-strip">${workout.tip}</div>
+    <div class="exercises-list" id="exercisesList">
+      ${workout.exercises.map((ex, i) => renderExercise(ex, i)).join('')}
+    </div>
+    <div class="workout-footer">
+      <button class="complete-btn" onclick="completeWorkout(${dayIndex})">Mark Complete ✓</button>
+    </div>
+  `;
+
+  updateProgress();
+}
+
+function renderExercise(ex, index) {
+  const setsCount = parseInt(ex.specs.match(/(\d+)\s*×/)?.[1] || 3);
+  const setsHTML = Array.from({length: setsCount}, (_, i) => `
+    <div class="set-row">
+      <span class="set-label">Set ${i+1}</span>
+      <div class="set-inputs">
+        <input type="number" class="set-input" placeholder="kg" min="0" step="2.5">
+        <input type="number" class="set-input" placeholder="reps" min="1" max="50">
+      </div>
+      <button class="set-done-btn" onclick="toggleSet(this, ${index}, ${i})" title="Mark set done">✓</button>
+    </div>
+  `).join('');
+
+  const stepsHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
+
+  return `
+    <div class="exercise-card" id="ex-card-${index}" style="animation-delay:${index * 0.07}s">
+      <div class="card-header" onclick="toggleCard(${index})">
+        <div class="ex-number">${String(index+1).padStart(2,'0')}</div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-specs">${ex.specs}</div>
+        </div>
+        <span class="ex-muscle">${ex.muscle}</span>
+        <div class="expand-icon">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <div class="how-to">
+            <h4>How to perform</h4>
+            <ol>${stepsHTML}</ol>
+          </div>
+          <div class="set-tracker">
+            <h4>Log your sets</h4>
+            <div class="sets-grid" id="sets-${index}">${setsHTML}</div>
+          </div>
+        </div>
+        <div class="rest-timer-section">
+          <span class="rest-label">Rest Timer</span>
+          <div class="timer-display" id="timer-${index}">1:30</div>
+          <button class="timer-btn" id="timer-btn-${index}" onclick="toggleTimer(${index})">Start Rest</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleCard(index) {
+  const card = document.getElementById(`ex-card-${index}`);
+  card.classList.toggle('open');
+  if (card.classList.contains('open')) {
+    card.classList.add('active-exercise');
+  } else {
+    if (!card.classList.contains('completed')) {
+      card.classList.remove('active-exercise');
+    }
+  }
+}
+
+function toggleSet(btn, exIndex, setIndex) {
+  btn.classList.toggle('done');
+  checkExerciseComplete(exIndex);
+}
+
+function checkExerciseComplete(exIndex) {
+  const card = document.getElementById(`ex-card-${exIndex}`);
+  const allBtns = card.querySelectorAll('.set-done-btn');
+  const allDone = Array.from(allBtns).every(b => b.classList.contains('done'));
+  if (allDone) {
+    card.classList.add('completed');
+    card.classList.remove('active-exercise');
+  } else {
+    card.classList.remove('completed');
+  }
+  updateProgress();
+}
+
+function toggleTimer(exIndex) {
+  const display = document.getElementById(`timer-${exIndex}`);
+  const btn = document.getElementById(`timer-btn-${exIndex}`);
+
+  if (timerIntervals[exIndex]) {
+    clearInterval(timerIntervals[exIndex]);
+    delete timerIntervals[exIndex];
+    delete timers[exIndex];
+    display.textContent = '1:30';
+    btn.textContent = 'Start Rest';
+    btn.classList.remove('running');
+  } else {
+    timers[exIndex] = 90;
+    btn.textContent = 'Stop';
+    btn.classList.add('running');
+
+    timerIntervals[exIndex] = setInterval(() => {
+      timers[exIndex]--;
+      const m = Math.floor(timers[exIndex] / 60);
+      const s = timers[exIndex] % 60;
+      display.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+
+      if (timers[exIndex] <= 0) {
+        clearInterval(timerIntervals[exIndex]);
+        delete timerIntervals[exIndex];
+        delete timers[exIndex];
+        display.textContent = 'GO!';
+        btn.textContent = 'Reset';
+        btn.classList.remove('running');
+        btn.onclick = () => { display.textContent = '1:30'; btn.textContent = 'Start Rest'; btn.onclick = () => toggleTimer(exIndex); };
+      }
+    }, 1000);
+  }
+}
+
+function updateProgress() {
+  const workout = workouts[currentDay];
+  if (!workout) return;
+
+  const total = workout.exercises.length;
+  const completed = document.querySelectorAll('.exercise-card.completed').length;
+  const pct = Math.round((completed / total) * 100);
+  document.getElementById('globalProgress').style.width = pct + '%';
+}
+
+function completeWorkout(dayIndex) {
+  completedDays.add(dayIndex);
+  const workout = workouts[dayIndex];
+  const msgs = [
+    "Progressive overload is the key. Add a tiny bit more weight or one more rep next session.",
+    "Your muscles are growing during recovery, not during the workout itself. Eat and sleep well.",
+    "Consistency beats intensity. You just built a habit stronger than any single session."
+  ];
+  document.getElementById('completionMsg').textContent = msgs[dayIndex % msgs.length];
+  document.getElementById('completionOverlay').classList.add('visible');
+}
+
+function closeCompletion() {
+  document.getElementById('completionOverlay').classList.remove('visible');
+}
+
+// Init
+loadDay(0);
+</script>
+</body>
+</html>
